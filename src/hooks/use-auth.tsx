@@ -1,14 +1,15 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
-import { User, onAuthStateChanged, signOut } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { User, onAuthStateChanged, signOut, signInWithPopup } from 'firebase/auth';
+import { auth, googleProvider } from '@/lib/firebase';
 import { usePathname, useRouter } from 'next/navigation';
 
 type AuthContextType = {
   user: User | null;
   loading: boolean;
   logout: () => Promise<void>;
+  loginWithGoogle: () => Promise<any>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -48,8 +49,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     await signOut(auth);
     router.push('/login');
   };
+
+  const loginWithGoogle = async () => {
+    return signInWithPopup(auth, googleProvider);
+  };
   
-  const value = { user, loading, logout };
+  const value = { user, loading, logout, loginWithGoogle };
   
   if (loading) {
     return (
