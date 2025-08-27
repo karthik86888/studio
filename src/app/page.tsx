@@ -35,7 +35,7 @@ export default function LandingPage() {
             </p>
             <div className="flex flex-wrap items-center gap-4">
                <Link href="/login">
-                <Button size="lg" className="rounded-full glow-on-hover btn-gradient text-lg font-bold text-white">
+                <Button size="lg" className="rounded-lg glow-on-hover btn-gradient text-lg font-bold text-white">
                   Get Started
                 </Button>
                </Link>

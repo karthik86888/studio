@@ -163,7 +163,7 @@
   }
 
   .btn-gradient {
-      background-image: linear-gradient(to right, hsl(var(--primary)), hsl(var(--accent)));
+      background-image: linear-gradient(to right, hsl(var(--primary)), #f72585);
   }
 
   .card-glass {
