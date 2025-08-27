@@ -1,9 +1,8 @@
 
 'use server';
 
-import { db, storage } from '@/lib/firebase';
-import { collection, getDocs, orderBy, query, limit, Timestamp, addDoc, serverTimestamp } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { createClient } from '@/lib/supabase';
+import { unstable_noStore as noStore } from 'next/cache';
 
 export interface Post {
   id: string;
@@ -12,41 +11,47 @@ export interface Post {
   avatar: string;
   src: string;
   caption: string;
-  createdAt: { seconds: number; nanoseconds: number; };
+  created_at: string;
 }
 
-export type NewPost = Omit<Post, 'id' | 'createdAt'>;
+export type NewPost = Omit<Post, 'id' | 'created_at'>;
 
 export async function uploadImage(file: File, userId: string): Promise<string> {
+    noStore();
+    const supabase = createClient();
     if (!file) {
         throw new Error("No file provided for upload.");
     }
-    const storageRef = ref(storage, `posts/${userId}/${Date.now()}_${file.name}`);
-    const snapshot = await uploadBytes(storageRef, file);
-    const downloadURL = await getDownloadURL(snapshot.ref);
-    return downloadURL;
+    const filePath = `public/${userId}/${Date.now()}_${file.name}`;
+    const { error: uploadError } = await supabase.storage
+        .from('posts')
+        .upload(filePath, file);
+
+    if (uploadError) {
+        console.error("Error uploading image:", uploadError);
+        throw new Error("Could not upload image.");
+    }
+
+    const { data } = supabase.storage
+        .from('posts')
+        .getPublicUrl(filePath);
+
+    return data.publicUrl;
 }
 
 export async function getPosts(count = 20): Promise<Post[]> {
+  noStore();
+  const supabase = createClient();
   try {
-    const postsCol = collection(db, 'posts');
-    const q = query(postsCol, orderBy('createdAt', 'desc'), limit(count));
-    const querySnapshot = await getDocs(q);
-    
-    return querySnapshot.docs.map(doc => {
-        const data = doc.data();
-        const timestamp = data.createdAt as Timestamp;
-        const createdAt = timestamp ? {
-            seconds: timestamp.seconds,
-            nanoseconds: timestamp.nanoseconds
-        } : { seconds: 0, nanoseconds: 0 };
+    const { data, error } = await supabase
+      .from('posts')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(count);
 
-        return { 
-            id: doc.id,
-            ...data,
-            createdAt,
-        } as Post;
-    });
+    if (error) throw error;
+    
+    return data as Post[];
   } catch (error) {
     console.error("Error fetching posts:", error);
     return [];
@@ -54,12 +59,17 @@ export async function getPosts(count = 20): Promise<Post[]> {
 }
 
 export async function createPost(post: NewPost): Promise<void> {
+  noStore();
+  const supabase = createClient();
   try {
-    const postsCol = collection(db, 'posts');
-    await addDoc(postsCol, {
-      ...post,
-      createdAt: serverTimestamp(),
-    });
+    const { data, error } = await supabase
+      .from('posts')
+      .insert([
+        { ...post }
+      ]);
+    
+    if (error) throw error;
+
   } catch (error) {
     console.error("Error creating post:", error);
     throw new Error("Could not create post.");

@@ -9,8 +9,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
@@ -55,7 +53,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const { loginWithGoogle } = useAuth();
+  const { loginWithGoogle, loginWithEmail } = useAuth();
 
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -69,12 +67,13 @@ export default function LoginPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+      const { error } = await loginWithEmail(values.email, values.password);
+      if (error) throw error;
       toast({
         title: 'Success',
         description: 'Logged in successfully!',
       });
-      router.push('/');
+      router.push('/feed');
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -89,12 +88,13 @@ export default function LoginPage() {
   async function handleGoogleSignIn() {
     setIsGoogleLoading(true);
     try {
-      await loginWithGoogle();
+      const { error } = await loginWithGoogle();
+      if (error) throw error;
        toast({
         title: 'Success',
         description: 'Logged in successfully!',
       });
-      router.push('/');
+      router.push('/feed');
     } catch (error: any) {
        toast({
         variant: 'destructive',

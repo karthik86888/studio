@@ -9,8 +9,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
@@ -56,7 +54,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const { loginWithGoogle } = useAuth();
+  const { loginWithGoogle, signUpWithEmail } = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -69,12 +67,13 @@ export default function RegisterPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-      await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const { error } = await signUpWithEmail(values.email, values.password);
+      if (error) throw error;
       toast({
         title: 'Success',
         description: 'Account created successfully! Welcome to Arcadia.',
       });
-      router.push('/');
+      router.push('/feed');
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -89,12 +88,13 @@ export default function RegisterPage() {
   async function handleGoogleSignIn() {
     setIsGoogleLoading(true);
     try {
-      await loginWithGoogle();
+      const { error } = await loginWithGoogle();
+      if (error) throw error;
        toast({
         title: 'Success',
         description: 'Account created successfully! Welcome to Arcadia.',
       });
-      router.push('/');
+      router.push('/feed');
     } catch (error: any) {
        toast({
         variant: 'destructive',

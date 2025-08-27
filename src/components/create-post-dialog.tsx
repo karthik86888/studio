@@ -104,7 +104,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
       let finalImageUrl = values.imageUrl;
 
       if (values.imageFile) {
-        finalImageUrl = await uploadImage(values.imageFile, user.uid);
+        finalImageUrl = await uploadImage(values.imageFile, user.id);
       }
 
       if (!finalImageUrl) {
@@ -114,8 +114,8 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
       await createPost({
         caption: values.caption,
         src: finalImageUrl,
-        user: user.displayName || user.email || 'Anonymous',
-        avatar: user.photoURL || `https://picsum.photos/seed/${user.uid}/50`,
+        user: user.user_metadata.full_name || user.email || 'Anonymous',
+        avatar: user.user_metadata.avatar_url || `https://picsum.photos/seed/${user.id}/50`,
         type: 'image',
       });
 
