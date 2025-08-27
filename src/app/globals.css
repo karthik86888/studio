@@ -15,6 +15,8 @@
 
     --primary: 291 88% 56%; /* Electric purple */
     --primary-foreground: 210 40% 98%;
+    
+    --button-gradient: linear-gradient(to right, hsl(var(--primary)), #f72585);
 
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 98%;
@@ -43,6 +45,17 @@
     --sidebar-border: 222 24% 14%;
     --sidebar-ring: 180 100% 50%;
   }
+  
+  html[data-theme='shonen'] {
+     --button-gradient: linear-gradient(to right, #ff8c00, #ff0080);
+  }
+  html[data-theme='kawaii'] {
+     --button-gradient: linear-gradient(to right, #ff69b4, #ff1493);
+  }
+  html[data-theme='cyberpunk'] {
+     --button-gradient: linear-gradient(to right, #00ffff, #ff00ff);
+  }
+
 
   .dark {
     --background: 222 24% 6%;
@@ -143,27 +156,27 @@
       opacity: 0;
       transition: opacity 1s ease-in-out;
   }
-
-  .shonen-bg .background-gradient {
+  
+  html[data-theme='shonen'] .background-gradient {
     background: radial-gradient(circle at 0% 0%, hsla(27, 100%, 55%, 0.2), transparent 40%),
                 radial-gradient(circle at 100% 100%, hsla(330, 100%, 55%, 0.2), transparent 40%);
     opacity: 1;
   }
   
-  .kawaii-bg .background-gradient {
+  html[data-theme='kawaii'] .background-gradient {
     background: radial-gradient(circle at 0% 0%, hsla(330, 100%, 71%, 0.2), transparent 40%),
                 radial-gradient(circle at 100% 100%, hsla(322, 100%, 55%, 0.2), transparent 40%);
     opacity: 1;
   }
   
-  .cyberpunk-bg .background-gradient {
+  html[data-theme='cyberpunk'] .background-gradient {
     background: radial-gradient(circle at 0% 0%, hsla(180, 100%, 50%, 0.2), transparent 40%),
                 radial-gradient(circle at 100% 100%, hsla(300, 100%, 50%, 0.2), transparent 40%);
     opacity: 1;
   }
 
   .btn-gradient {
-      background-image: linear-gradient(to right, hsl(var(--primary)), #f72585);
+      background-image: var(--button-gradient);
   }
 
   .card-glass {

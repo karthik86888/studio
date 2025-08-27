@@ -3,22 +3,16 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/hooks/use-theme';
 
 
 export default function LandingPage() {
-  const [activeGradient, setActiveGradient] = useState('shonen');
-
-  const gradients: { [key: string]: string } = {
-    shonen: 'shonen-bg',
-    kawaii: 'kawaii-bg',
-    cyberpunk: 'cyberpunk-bg',
-  };
+  const { theme, setTheme } = useTheme();
 
   return (
-    <div className={cn("relative min-h-screen w-full bg-background text-foreground overflow-hidden transition-all duration-500", gradients[activeGradient])}>
+    <div className={cn("relative min-h-screen w-full bg-background text-foreground overflow-hidden transition-all duration-500", `theme-${theme}`)}>
       <div className="background-gradient absolute inset-0 z-0" />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-16 items-center min-h-screen">
@@ -40,9 +34,9 @@ export default function LandingPage() {
                 </Button>
                </Link>
               <div className="flex items-center gap-3">
-                  <Button variant="outline" className={cn("text-md py-1 px-3 rounded-full", {'bg-white/10 border-white/50': activeGradient === 'shonen'})} onClick={() => setActiveGradient('shonen')}>Shōnen</Button>
-                  <Button variant="outline" className={cn("text-md py-1 px-3 rounded-full", {'bg-white/10 border-white/50': activeGradient === 'kawaii'})} onClick={() => setActiveGradient('kawaii')}>Kawaii</Button>
-                  <Button variant="outline" className={cn("text-md py-1 px-3 rounded-full", {'bg-white/10 border-white/50': activeGradient === 'cyberpunk'})} onClick={() => setActiveGradient('cyberpunk')}>Cyberpunk</Button>
+                  <Button variant="outline" className={cn("text-md py-1 px-3 rounded-full", {'bg-white/10 border-white/50': theme === 'shonen'})} onClick={() => setTheme('shonen')}>Shōnen</Button>
+                  <Button variant="outline" className={cn("text-md py-1 px-3 rounded-full", {'bg-white/10 border-white/50': theme === 'kawaii'})} onClick={() => setTheme('kawaii')}>Kawaii</Button>
+                  <Button variant="outline" className={cn("text-md py-1 px-3 rounded-full", {'bg-white/10 border-white/50': theme === 'cyberpunk'})} onClick={() => setTheme('cyberpunk')}>Cyberpunk</Button>
               </div>
             </div>
              <div className="flex flex-wrap gap-4 pt-8">
