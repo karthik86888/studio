@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -19,14 +19,19 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { createPost } from '@/services/posts';
+import { createPost, uploadImage } from '@/services/posts';
 import { useAuth } from '@/hooks/use-auth';
-import { Loader2, Plus } from 'lucide-react';
+import { Loader2, Plus, UploadCloud, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 const formSchema = z.object({
   caption: z.string().min(1, 'Caption is required.').max(280, 'Caption is too long.'),
-  imageUrl: z.string().url('Please enter a valid image URL.'),
+  imageUrl: z.string().url('Please enter a valid image URL.').optional().or(z.literal('')),
+  imageFile: z.any().optional(),
+}).refine(data => data.imageUrl || data.imageFile, {
+    message: "Either an image URL or an image file is required.",
+    path: ["imageUrl"],
 });
 
 interface CreatePostDialogProps {
@@ -39,6 +44,8 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
   const { user } = useAuth();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -47,6 +54,39 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
       imageUrl: '',
     },
   });
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      form.setValue('imageFile', file);
+      form.setValue('imageUrl', '');
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+  
+  const clearPreview = () => {
+    setPreview(null);
+    form.setValue('imageFile', null);
+    if(fileInputRef.current) {
+        fileInputRef.current.value = '';
+    }
+  }
+
+  const resetForm = () => {
+    form.reset();
+    clearPreview();
+  }
+
+  const handleOpenChange = (isOpen: boolean) => {
+    if(!isOpen) {
+        resetForm();
+    }
+    onOpenChange(isOpen);
+  }
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user) {
@@ -60,18 +100,30 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
 
     setIsLoading(true);
     try {
+      let finalImageUrl = values.imageUrl;
+
+      if (values.imageFile) {
+        finalImageUrl = await uploadImage(values.imageFile, user.uid);
+      }
+
+      if (!finalImageUrl) {
+        throw new Error('Image could not be uploaded or processed.');
+      }
+
       await createPost({
         caption: values.caption,
-        src: values.imageUrl,
+        src: finalImageUrl,
         user: user.displayName || user.email || 'Anonymous',
         avatar: user.photoURL || `https://picsum.photos/seed/${user.uid}/50`,
         type: 'image',
       });
+
       toast({
         title: 'Success',
         description: 'Your post has been created!',
       });
-      form.reset();
+      
+      resetForm();
       onOpenChange(false);
       // A simple way to refresh the feed, ideally you'd use a more advanced state management
       router.refresh();
@@ -88,8 +140,8 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl flex items-center gap-2">
             <Plus /> Create New Post
@@ -99,6 +151,55 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+           {preview ? (
+            <div className="relative group">
+              <Image src={preview} alt="Image preview" width={400} height={400} className="rounded-md w-full object-contain max-h-64 bg-muted" />
+              <Button variant="destructive" size="icon" className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity" onClick={clearPreview} type="button">
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+           ) : (
+             <div 
+                className="relative border-2 border-dashed border-muted-foreground/50 rounded-lg p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:border-primary transition-colors"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <UploadCloud className="h-10 w-10 text-muted-foreground" />
+                <p className="mt-2 text-sm text-muted-foreground">Click or drag & drop to upload</p>
+                <p className="text-xs text-muted-foreground/80">PNG, JPG, GIF up to 10MB</p>
+                <Input
+                    id="imageFile"
+                    type="file"
+                    accept="image/png, image/jpeg, image/gif"
+                    className="sr-only"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
+                    {...form.register('imageFile')}
+                />
+             </div>
+           )}
+
+            <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground">
+                  Or
+                  </span>
+              </div>
+            </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="imageUrl">Image URL</Label>
+            <Input
+              id="imageUrl"
+              placeholder="https://example.com/image.png"
+              {...form.register('imageUrl')}
+              disabled={!!preview}
+            />
+            {form.formState.errors.imageUrl && !form.formState.errors.imageFile && <p className="text-xs text-destructive">{form.formState.errors.imageUrl.message}</p>}
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="caption">Caption</Label>
             <Textarea
@@ -109,15 +210,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
             />
             {form.formState.errors.caption && <p className="text-xs text-destructive">{form.formState.errors.caption.message}</p>}
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="imageUrl">Image URL</Label>
-            <Input
-              id="imageUrl"
-              placeholder="https://example.com/image.png"
-              {...form.register('imageUrl')}
-            />
-            {form.formState.errors.imageUrl && <p className="text-xs text-destructive">{form.formState.errors.imageUrl.message}</p>}
-          </div>
+
         <DialogFooter>
           <DialogClose asChild>
             <Button type="button" variant="secondary" disabled={isLoading}>

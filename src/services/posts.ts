@@ -1,8 +1,9 @@
 
 'use server';
 
-import { db } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
 import { collection, getDocs, orderBy, query, limit, Timestamp, addDoc, serverTimestamp } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 export interface Post {
   id: string;
@@ -16,19 +17,25 @@ export interface Post {
 
 export type NewPost = Omit<Post, 'id' | 'createdAt'>;
 
+export async function uploadImage(file: File, userId: string): Promise<string> {
+    if (!file) {
+        throw new Error("No file provided for upload.");
+    }
+    const storageRef = ref(storage, `posts/${userId}/${Date.now()}_${file.name}`);
+    const snapshot = await uploadBytes(storageRef, file);
+    const downloadURL = await getDownloadURL(snapshot.ref);
+    return downloadURL;
+}
+
 export async function getPosts(count = 20): Promise<Post[]> {
   try {
     const postsCol = collection(db, 'posts');
     const q = query(postsCol, orderBy('createdAt', 'desc'), limit(count));
     const querySnapshot = await getDocs(q);
     
-    // Initial seeding logic has been removed as the database is populated.
-    // If you need to re-seed, you can add a separate script or function.
-
     return querySnapshot.docs.map(doc => {
         const data = doc.data();
         const timestamp = data.createdAt as Timestamp;
-        // Ensure timestamp exists before trying to access its properties
         const createdAt = timestamp ? {
             seconds: timestamp.seconds,
             nanoseconds: timestamp.nanoseconds
@@ -42,7 +49,6 @@ export async function getPosts(count = 20): Promise<Post[]> {
     });
   } catch (error) {
     console.error("Error fetching posts:", error);
-    // Return an empty array or re-throw the error as appropriate for your app's error handling strategy.
     return [];
   }
 }
