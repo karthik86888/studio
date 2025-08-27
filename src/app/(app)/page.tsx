@@ -1,24 +1,90 @@
+
+'use client';
+
+import { useState, useEffect } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { KawaiiIcon, SenpaiIcon, LolIcon } from "@/components/icons";
+import { getPosts, Post } from "@/services/posts";
+import { PostViewer } from '@/components/post-viewer';
+import { Skeleton } from '@/components/ui/skeleton';
+
+function PostCardSkeleton() {
+    return (
+        <Card className="overflow-hidden">
+            <CardContent className="p-0">
+                <Skeleton className="w-full aspect-[3/4]" />
+                <div className="p-4">
+                    <Skeleton className="h-4 w-3/4 mb-2" />
+                    <div className="flex items-center gap-2">
+                        <Skeleton className="h-8 w-24 rounded-full" />
+                        <Skeleton className="h-4 w-1/4" />
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
 
 export default function HomePage() {
-  const posts = Array.from({ length: 12 }, (_, i) => ({
-    id: i,
-    type: ["image", "gif", "video", "art"][i % 4],
-    user: `User${i + 1}`,
-    avatar: `https://picsum.photos/50?random=${i}`,
-    src: `https://picsum.photos/600/800?random=${i}`,
-    caption: `This is a cool ${["image", "gif", "video", "fan art"][i % 4]} post! #anime #awesome`,
-  }));
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [initialPostIndex, setInitialPostIndex] = useState(0);
+
+  useEffect(() => {
+    async function fetchPosts() {
+      setIsLoading(true);
+      const fetchedPosts = await getPosts();
+      setPosts(fetchedPosts);
+      setIsLoading(false);
+    }
+    fetchPosts();
+  }, []);
+
+  const openViewer = (index: number) => {
+    setInitialPostIndex(index);
+    setViewerOpen(true);
+  };
+
+  const closeViewer = () => {
+    setViewerOpen(false);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="container mx-auto">
+        <h1 className="text-4xl font-headline font-bold mb-8 text-center md:text-left">Home Feed</h1>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {Array.from({ length: 12 }).map((_, i) => <PostCardSkeleton key={i} />)}
+        </div>
+      </div>
+    )
+  }
+
+  if (posts.length === 0) {
+    return (
+      <div className="container mx-auto text-center">
+        <h1 className="text-4xl font-headline font-bold mb-8">Home Feed</h1>
+        <p>No posts yet. Check back later!</p>
+      </div>
+    )
+  }
 
   return (
     <div className="container mx-auto">
+       {viewerOpen && (
+        <PostViewer
+          posts={posts}
+          initialPostIndex={initialPostIndex}
+          onClose={closeViewer}
+        />
+      )}
       <h1 className="text-4xl font-headline font-bold mb-8 text-center md:text-left">Home Feed</h1>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {posts.map((post) => (
-          <Card key={post.id} className="overflow-hidden group relative border-2 border-transparent hover:border-primary transition-all duration-300">
+        {posts.map((post, index) => (
+          <Card key={post.id} className="overflow-hidden group relative border-2 border-transparent hover:border-primary transition-all duration-300 cursor-pointer" onClick={() => openViewer(index)}>
             <CardContent className="p-0">
               <Image
                 src={post.src}
