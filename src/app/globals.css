@@ -140,6 +140,26 @@
       background: radial-gradient(circle at 0% 0%, hsl(var(--primary) / 0.15), transparent 30%), 
                   radial-gradient(circle at 100% 100%, hsl(var(--accent) / 0.15), transparent 40%);
       filter: blur(80px);
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+  }
+
+  .shonen-bg .background-gradient {
+    background: radial-gradient(circle at 0% 0%, hsla(27, 100%, 55%, 0.2), transparent 40%),
+                radial-gradient(circle at 100% 100%, hsla(330, 100%, 55%, 0.2), transparent 40%);
+    opacity: 1;
+  }
+  
+  .kawaii-bg .background-gradient {
+    background: radial-gradient(circle at 0% 0%, hsla(330, 100%, 71%, 0.2), transparent 40%),
+                radial-gradient(circle at 100% 100%, hsla(322, 100%, 55%, 0.2), transparent 40%);
+    opacity: 1;
+  }
+  
+  .cyberpunk-bg .background-gradient {
+    background: radial-gradient(circle at 0% 0%, hsla(180, 100%, 50%, 0.2), transparent 40%),
+                radial-gradient(circle at 100% 100%, hsla(300, 100%, 50%, 0.2), transparent 40%);
+    opacity: 1;
   }
 
   .btn-gradient {
