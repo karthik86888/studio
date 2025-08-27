@@ -142,7 +142,7 @@ export async function getPosts(count = 20): Promise<Post[]> {
 
     if (error) {
         console.error("Error fetching posts:", error);
-        return [];
+        throw new Error(error.message);
     };
     
     return data as Post[];
