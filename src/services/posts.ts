@@ -1,7 +1,7 @@
 
 'use server';
 
-import { createServerClient, type CookieOptions } from '@supabase/ssr';
+import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { unstable_noStore as noStore } from 'next/cache';
 import { z } from 'zod';
@@ -24,7 +24,7 @@ const FormSchema = z.object({
 });
 
 export type CreatePostState = {
-  message?: string;
+  message?: string | null;
   errors?: {
     caption?: string[];
     imageFile?: string[];
@@ -90,7 +90,7 @@ export async function createPost(
   const newPost = {
       user_id: user.id,
       user: user.user_metadata?.full_name || user.email || 'Anonymous',
-      avatar: user.user_metadata?.avatar_url || `https://picsum.photos/seed/${user.id}/50`,
+      avatar: user.user_metadata?.avatar_url || `https://picsum.photos/seed/${user.id}/100`,
       caption: caption,
       src: publicUrl,
       type: 'image' as const
@@ -120,20 +120,6 @@ export async function getPosts(count = 20): Promise<Post[]> {
       cookies: {
         get(name: string) {
           return cookieStore.get(name)?.value
-        },
-        set(name: string, value: string, options: CookieOptions) {
-          try {
-            cookieStore.set({ name, value, ...options })
-          } catch (error) {
-            // The `set` method was called from a Server Component.
-          }
-        },
-        remove(name: string, options: CookieOptions) {
-          try {
-            cookieStore.set({ name, value: '', ...options })
-          } catch (error) {
-            // The `delete` method was called from a Server Component.
-          }
         },
       },
     }
