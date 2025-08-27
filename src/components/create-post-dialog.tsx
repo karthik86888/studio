@@ -141,7 +141,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md flex flex-col max-h-[90vh]">
         <DialogHeader>
           <DialogTitle className="font-headline text-2xl flex items-center gap-2">
             <Plus /> Create New Post
@@ -150,79 +150,81 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
             Share your favorite anime moments with the community.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
-           {preview ? (
-            <div className="relative group">
-              <Image src={preview} alt="Image preview" width={400} height={400} className="rounded-md w-full object-contain max-h-64 bg-muted" />
-              <Button variant="destructive" size="icon" className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity" onClick={clearPreview} type="button">
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-           ) : (
-             <div 
-                className="relative border-2 border-dashed border-muted-foreground/50 rounded-lg p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:border-primary transition-colors"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <UploadCloud className="h-10 w-10 text-muted-foreground" />
-                <p className="mt-2 text-sm text-muted-foreground">Click or drag & drop to upload</p>
-                <p className="text-xs text-muted-foreground/80">PNG, JPG, GIF up to 10MB</p>
+        <div className="flex-1 overflow-y-auto -mx-6 px-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4" id="create-post-form">
+            {preview ? (
+                <div className="relative group">
+                <Image src={preview} alt="Image preview" width={400} height={400} className="rounded-md w-full object-contain max-h-64 bg-muted" />
+                <Button variant="destructive" size="icon" className="absolute top-2 right-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity" onClick={clearPreview} type="button">
+                    <X className="h-4 w-4" />
+                </Button>
+                </div>
+            ) : (
+                <div 
+                    className="relative border-2 border-dashed border-muted-foreground/50 rounded-lg p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:border-primary transition-colors"
+                    onClick={() => fileInputRef.current?.click()}
+                >
+                    <UploadCloud className="h-10 w-10 text-muted-foreground" />
+                    <p className="mt-2 text-sm text-muted-foreground">Click or drag & drop to upload</p>
+                    <p className="text-xs text-muted-foreground/80">PNG, JPG, GIF up to 10MB</p>
+                    <Input
+                        id="imageFile"
+                        type="file"
+                        accept="image/png, image/jpeg, image/gif"
+                        className="sr-only"
+                        ref={fileInputRef}
+                        onChange={handleFileChange}
+                        {...form.register('imageFile')}
+                    />
+                </div>
+            )}
+
+                <div className="relative my-4">
+                <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-background px-2 text-muted-foreground">
+                    Or
+                    </span>
+                </div>
+                </div>
+
+            <div className="space-y-2">
+                <Label htmlFor="imageUrl">Image URL</Label>
                 <Input
-                    id="imageFile"
-                    type="file"
-                    accept="image/png, image/jpeg, image/gif"
-                    className="sr-only"
-                    ref={fileInputRef}
-                    onChange={handleFileChange}
-                    {...form.register('imageFile')}
+                id="imageUrl"
+                placeholder="https://example.com/image.png"
+                {...form.register('imageUrl')}
+                disabled={!!preview}
                 />
-             </div>
-           )}
-
-            <div className="relative my-4">
-              <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">
-                  Or
-                  </span>
-              </div>
+                {form.formState.errors.imageUrl && !form.formState.errors.imageFile && <p className="text-xs text-destructive">{form.formState.errors.imageUrl.message}</p>}
             </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="imageUrl">Image URL</Label>
-            <Input
-              id="imageUrl"
-              placeholder="https://example.com/image.png"
-              {...form.register('imageUrl')}
-              disabled={!!preview}
-            />
-            {form.formState.errors.imageUrl && !form.formState.errors.imageFile && <p className="text-xs text-destructive">{form.formState.errors.imageUrl.message}</p>}
-          </div>
+            <div className="space-y-2">
+                <Label htmlFor="caption">Caption</Label>
+                <Textarea
+                id="caption"
+                placeholder="e.g., Just finished this masterpiece! #anime #frieren"
+                {...form.register('caption')}
+                className="min-h-[100px]"
+                />
+                {form.formState.errors.caption && <p className="text-xs text-destructive">{form.formState.errors.caption.message}</p>}
+            </div>
+            </form>
+        </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="caption">Caption</Label>
-            <Textarea
-              id="caption"
-              placeholder="e.g., Just finished this masterpiece! #anime #frieren"
-              {...form.register('caption')}
-              className="min-h-[100px]"
-            />
-            {form.formState.errors.caption && <p className="text-xs text-destructive">{form.formState.errors.caption.message}</p>}
-          </div>
-
-        <DialogFooter>
+        <DialogFooter className="mt-auto pt-4 border-t -mx-6 px-6">
           <DialogClose asChild>
             <Button type="button" variant="secondary" disabled={isLoading}>
               Cancel
             </Button>
           </DialogClose>
-          <Button type="submit" className="glow-on-hover" disabled={isLoading}>
+          <Button type="submit" form="create-post-form" className="glow-on-hover" disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Post
           </Button>
         </DialogFooter>
-        </form>
       </DialogContent>
     </Dialog>
   );
