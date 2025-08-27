@@ -31,7 +31,7 @@ const formSchema = z.object({
   imageUrl: z.string().url('Please enter a valid image URL.').optional().or(z.literal('')),
 }).refine(data => data.imageUrl || data.imageFile, {
     message: "An image URL or an uploaded file is required.",
-    path: ["imageUrl"], // Point error to imageUrl field for simplicity
+    path: ["imageFile"], // Point error to imageFile field
 });
 
 
@@ -59,7 +59,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      form.setValue('imageFile', file);
+      form.setValue('imageFile', file, { shouldValidate: true });
       form.setValue('imageUrl', ''); // Clear URL if a file is chosen
       const reader = new FileReader();
       reader.onloadend = () => {
@@ -71,7 +71,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
   
   const clearPreview = () => {
     setPreview(null);
-    form.setValue('imageFile', undefined);
+    form.setValue('imageFile', undefined, { shouldValidate: true });
     if(fileInputRef.current) {
         fileInputRef.current.value = '';
     }
@@ -129,6 +129,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
       router.refresh();
 
     } catch (error: any) {
+      console.error(error);
       toast({
         variant: 'destructive',
         title: 'Post Creation Failed',
@@ -170,17 +171,17 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
                     <p className="mt-2 text-sm text-muted-foreground">Click or drag & drop to upload</p>
                     <p className="text-xs text-muted-foreground/80">PNG, JPG, GIF up to 10MB</p>
                     <Input
-                        id="imageFile-input" // Changed id to avoid conflict
+                        id="imageFile"
                         type="file"
                         accept="image/png, image/jpeg, image/gif"
                         className="sr-only"
                         ref={fileInputRef}
                         onChange={handleFileChange}
-                        // react-hook-form registration is not needed here as we handle it manually
                     />
                 </div>
             )}
-             {errors.imageUrl && <p className="text-xs text-destructive">{errors.imageUrl.message}</p>}
+            
+            {errors.imageFile && !preview && <p className="text-xs text-destructive">{errors.imageFile.message}</p>}
 
 
                 <div className="relative my-4">
@@ -188,7 +189,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
                     <span className="w-full border-t" />
                 </div>
                 <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-background px-2 text-muted-foreground">
+                    <span className="bg-card px-2 text-muted-foreground">
                     Or
                     </span>
                 </div>
@@ -202,6 +203,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
                 {...form.register('imageUrl')}
                 disabled={!!preview}
                 />
+                 {errors.imageUrl && <p className="text-xs text-destructive">{errors.imageUrl.message}</p>}
             </div>
 
             <div className="space-y-2">
