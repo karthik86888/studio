@@ -3,7 +3,6 @@
 
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
-import { unstable_noStore as noStore } from 'next/cache';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 
@@ -18,9 +17,16 @@ export interface Post {
   user_id: string;
 }
 
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"];
+
 const FormSchema = z.object({
   caption: z.string().min(1, 'Caption is required.'),
-  imageFile: z.instanceof(File).refine(file => file.size > 0, 'An image file is required.'),
+  imageFile: z
+    .instanceof(File)
+    .refine((file) => file.size > 0, 'An image file is required.')
+    .refine((file) => file.size <= MAX_FILE_SIZE, 'Image must be less than 10MB.')
+    .refine((file) => ACCEPTED_IMAGE_TYPES.includes(file.type), 'Only .jpg, .jpeg, .png, .gif and .webp formats are supported.'),
 });
 
 export type CreatePostState = {
@@ -48,18 +54,17 @@ export async function createPost(
     }
   );
 
-  const { data: { user }, error: userError } = await supabase.auth.getUser();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  if (userError || !user) {
-    console.error('Authentication Error:', userError);
+  if (!user) {
     return { message: 'Authentication failed. Please log in again.' };
   }
-  
+
   const validatedFields = FormSchema.safeParse({
     caption: formData.get('caption'),
     imageFile: formData.get('imageFile'),
   });
-  
+
   if (!validatedFields.success) {
     return {
       errors: validatedFields.error.flatten().fieldErrors,
@@ -68,41 +73,45 @@ export async function createPost(
   }
 
   const { caption, imageFile } = validatedFields.data;
-  
-  const filePath = `public/${user.id}/${Date.now()}_${imageFile.name}`;
-  const { error: uploadError } = await supabase.storage
-    .from('posts')
-    .upload(filePath, imageFile);
 
-  if (uploadError) {
-    console.error("Storage Error:", uploadError);
-    return { message: 'Database Error: Failed to upload image.' };
-  }
+  try {
+    const filePath = `public/${user.id}/${Date.now()}_${imageFile.name}`;
+    const { error: uploadError } = await supabase.storage
+      .from('posts')
+      .upload(filePath, imageFile);
 
-  const { data: { publicUrl } } = supabase.storage
-    .from('posts')
-    .getPublicUrl(filePath);
+    if (uploadError) {
+      console.error("Storage Error:", uploadError);
+      return { message: `Database Error: Failed to upload image. ${uploadError.message}` };
+    }
 
-  if (!publicUrl) {
-    return { message: 'Database Error: Could not get image URL.' };
-  }
+    const { data: { publicUrl } } = supabase.storage
+      .from('posts')
+      .getPublicUrl(filePath);
 
-  const newPost = {
+    if (!publicUrl) {
+      return { message: 'Database Error: Could not get image URL.' };
+    }
+
+    const newPost = {
       user_id: user.id,
       user: user.user_metadata?.full_name || user.email || 'Anonymous',
       avatar: user.user_metadata?.avatar_url || `https://picsum.photos/seed/${user.id}/100`,
       caption: caption,
       src: publicUrl,
       type: 'image' as const
-  };
+    };
 
-  const { error: dbError } = await supabase
-    .from('posts')
-    .insert(newPost);
+    const { error: dbError } = await supabase.from('posts').insert(newPost);
 
-  if (dbError) {
-    console.error('Database Insert Error:', dbError);
-    return { message: 'Database Error: Failed to create post.' };
+    if (dbError) {
+      console.error('Database Insert Error:', dbError);
+      return { message: `Database Error: Failed to create post. ${dbError.message}` };
+    }
+
+  } catch (error) {
+    console.error('Unexpected Error:', error);
+    return { message: 'An unexpected error occurred. Please try again.' };
   }
 
   revalidatePath('/feed');
@@ -111,7 +120,6 @@ export async function createPost(
 
 
 export async function getPosts(count = 20): Promise<Post[]> {
-  noStore();
   const cookieStore = cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -132,7 +140,10 @@ export async function getPosts(count = 20): Promise<Post[]> {
       .order('created_at', { ascending: false })
       .limit(count);
 
-    if (error) throw error;
+    if (error) {
+        console.error("Error fetching posts:", error);
+        return [];
+    };
     
     return data as Post[];
   } catch (error) {
