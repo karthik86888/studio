@@ -32,13 +32,21 @@ export default function HomePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [viewerOpen, setViewerOpen] = useState(false);
   const [initialPostIndex, setInitialPostIndex] = useState(0);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchPosts() {
-      setIsLoading(true);
-      const fetchedPosts = await getPosts();
-      setPosts(fetchedPosts);
-      setIsLoading(false);
+      try {
+        setIsLoading(true);
+        setError(null);
+        const fetchedPosts = await getPosts();
+        setPosts(fetchedPosts);
+      } catch (err) {
+        console.error(err);
+        setError('Failed to fetch posts. Please try again later.');
+      } finally {
+        setIsLoading(false);
+      }
     }
     fetchPosts();
   }, []);
@@ -59,6 +67,15 @@ export default function HomePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
           {Array.from({ length: 12 }).map((_, i) => <PostCardSkeleton key={i} />)}
         </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="container mx-auto text-center">
+        <h1 className="text-4xl font-headline font-bold mb-8">Home Feed</h1>
+        <p className="text-destructive">{error}</p>
       </div>
     )
   }
