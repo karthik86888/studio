@@ -27,7 +27,7 @@ function PostCardSkeleton() {
     );
 }
 
-export default function HomePage() {
+export default function FeedPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [viewerOpen, setViewerOpen] = useState(false);

@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -17,7 +18,7 @@ import {
 } from 'lucide-react';
 
 const navItems = [
-  { href: '/', label: 'Home Feed', icon: Home },
+  { href: '/feed', label: 'Home Feed', icon: Home },
   { href: '/arcs', label: 'Arc Channels', icon: LayoutGrid },
   { href: '/tracker', label: 'Tracker', icon: ListVideo },
   { href: '/profile', label: 'Profile', icon: User },
@@ -34,7 +35,7 @@ export function MainNav() {
         <SidebarMenuItem key={item.href}>
           <SidebarMenuButton
             asChild
-            isActive={pathname === '/' ? item.href === '/' : item.href !== '/' && pathname.startsWith(item.href)}
+            isActive={pathname === item.href}
             className="w-full justify-start"
           >
             <Link href={item.href}>

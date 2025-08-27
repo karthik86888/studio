@@ -13,7 +13,7 @@
     --popover: 222 24% 6%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 262 88% 66%; /* Bright Purple */
+    --primary: 291 88% 56%; /* Electric purple */
     --primary-foreground: 210 40% 98%;
 
     --secondary: 217 33% 17%;
@@ -22,7 +22,7 @@
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
 
-    --accent: 198 93% 60%; /* Bright Blue/Cyan */
+    --accent: 180 100% 50%; /* Cyan */
     --accent-foreground: 222 24% 6%;
 
     --destructive: 0 63% 31%;
@@ -30,18 +30,18 @@
 
     --border: 217 33% 17%;
     --input: 217 33% 17%;
-    --ring: 198 93% 60%;
+    --ring: 180 100% 50%;
 
     --radius: 0.75rem;
 
     --sidebar-background: 222 24% 9%; /* Slightly lighter than main bg */
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 262 88% 66%;
+    --sidebar-primary: 291 88% 56%;
     --sidebar-primary-foreground: 210 40% 98%;
     --sidebar-accent: 222 24% 14%;
-    --sidebar-accent-foreground: 198 93% 60%;
+    --sidebar-accent-foreground: 180 100% 50%;
     --sidebar-border: 222 24% 14%;
-    --sidebar-ring: 198 93% 60%;
+    --sidebar-ring: 180 100% 50%;
   }
 
   .dark {
@@ -54,7 +54,7 @@
     --popover: 222 24% 6%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 262 88% 66%;
+    --primary: 291 88% 56%;
     --primary-foreground: 210 40% 98%;
 
     --secondary: 217 33% 17%;
@@ -63,7 +63,7 @@
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
 
-    --accent: 198 93% 60%;
+    --accent: 180 100% 50%;
     --accent-foreground: 222 24% 6%;
 
     --destructive: 0 63% 31%;
@@ -71,16 +71,16 @@
 
     --border: 217 33% 17%;
     --input: 217 33% 17%;
-    --ring: 198 93% 60%;
+    --ring: 180 100% 50%;
     
     --sidebar-background: 222 24% 9%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 262 88% 66%;
+    --sidebar-primary: 291 88% 56%;
     --sidebar-primary-foreground: 210 40% 98%;
     --sidebar-accent: 222 24% 14%;
-    --sidebar-accent-foreground: 198 93% 60%;
+    --sidebar-accent-foreground: 180 100% 50%;
     --sidebar-border: 222 24% 14%;
-    --sidebar-ring: 198 93% 60%;
+    --sidebar-ring: 180 100% 50%;
   }
 }
 
@@ -137,7 +137,7 @@
   }
 
   .background-gradient {
-      background: radial-gradient(circle at 100% 100%, hsl(var(--primary) / 0.15), transparent 30%), 
+      background: radial-gradient(circle at 100% 0%, hsl(var(--primary) / 0.15), transparent 30%), 
                   radial-gradient(circle at 0% 100%, hsl(var(--accent) / 0.15), transparent 40%);
       filter: blur(80px);
   }
@@ -147,7 +147,7 @@
   }
 
   .card-glass {
-    @apply bg-card/50 border-white/10 backdrop-blur-lg;
+    @apply bg-white/5 border-white/10 backdrop-blur-lg;
   }
 }
 

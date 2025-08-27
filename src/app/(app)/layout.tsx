@@ -1,3 +1,4 @@
+
 import type { PropsWithChildren } from 'react';
 import {
   SidebarProvider,
@@ -11,7 +12,6 @@ import { MainNav } from '@/components/main-nav';
 import { AppHeader } from '@/components/app-header';
 import { AuthProvider } from '@/hooks/use-auth';
 import { UserProfile } from './user-profile';
-import { cn } from '@/lib/utils';
 
 export default function AppLayout({ children }: PropsWithChildren) {
   return (
