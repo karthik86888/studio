@@ -59,20 +59,23 @@ export async function getPosts(count = 20): Promise<Post[]> {
   }
 }
 
-export async function createPost(post: NewPost): Promise<void> {
+export async function createPost(post: Omit<NewPost, 'type'>): Promise<void> {
   noStore();
   const supabase = createClient();
   try {
     const { data, error } = await supabase
       .from('posts')
       .insert([
-        { ...post }
+        { ...post, type: 'image' } // Always set type to 'image' for now
       ]);
     
-    if (error) throw error;
+    if (error) {
+      console.error('Supabase error:', error);
+      throw error;
+    }
 
   } catch (error) {
     console.error("Error creating post:", error);
-    throw new Error("Could not create post.");
+    throw new Error("Could not create post. An unexpected response was received from the server.");
   }
 }
