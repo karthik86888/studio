@@ -130,7 +130,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
       router.refresh();
 
     } catch (error: any) {
-      console.error(error);
+      console.error("CLIENT-SIDE ERROR:", error);
       toast({
         variant: 'destructive',
         title: 'Post Creation Failed',
