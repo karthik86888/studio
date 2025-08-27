@@ -18,36 +18,6 @@ export interface Post {
   user_id: string;
 }
 
-const createServerSideClient = () => {
-    const cookieStore = cookies()
-
-    return createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        {
-            cookies: {
-              get(name: string) {
-                return cookieStore.get(name)?.value
-              },
-              set(name: string, value: string, options: CookieOptions) {
-                try {
-                  cookieStore.set({ name, value, ...options })
-                } catch (error) {
-                  // The `set` method was called from a Server Component.
-                }
-              },
-              remove(name: string, options: CookieOptions) {
-                try {
-                  cookieStore.set({ name, value: '', ...options })
-                } catch (error) {
-                  // The `delete` method was called from a Server Component.
-                }
-              },
-            },
-        }
-    )
-}
-
 const FormSchema = z.object({
   caption: z.string().min(1, 'Caption is required.'),
   imageFile: z.instanceof(File).refine(file => file.size > 0, 'An image file is required.'),
@@ -65,12 +35,23 @@ export async function createPost(
   prevState: CreatePostState,
   formData: FormData
 ): Promise<CreatePostState> {
-  noStore();
-  const supabase = createServerSideClient();
+  const cookieStore = cookies();
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) {
+          return cookieStore.get(name)?.value;
+        },
+      },
+    }
+  );
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
 
-  if (!user) {
+  if (userError || !user) {
+    console.error('Authentication Error:', userError);
     return { message: 'Authentication failed. Please log in again.' };
   }
   
@@ -88,7 +69,6 @@ export async function createPost(
 
   const { caption, imageFile } = validatedFields.data;
   
-  // 1. Upload Image
   const filePath = `public/${user.id}/${Date.now()}_${imageFile.name}`;
   const { error: uploadError } = await supabase.storage
     .from('posts')
@@ -99,7 +79,6 @@ export async function createPost(
     return { message: 'Database Error: Failed to upload image.' };
   }
 
-  // 2. Get Public URL
   const { data: { publicUrl } } = supabase.storage
     .from('posts')
     .getPublicUrl(filePath);
@@ -108,7 +87,6 @@ export async function createPost(
     return { message: 'Database Error: Could not get image URL.' };
   }
 
-  // 3. Create Post Record
   const newPost = {
       user_id: user.id,
       user: user.user_metadata?.full_name || user.email || 'Anonymous',
@@ -120,10 +98,10 @@ export async function createPost(
 
   const { error: dbError } = await supabase
     .from('posts')
-    .insert([newPost]);
+    .insert(newPost);
 
   if (dbError) {
-    console.error('Database Error:', dbError);
+    console.error('Database Insert Error:', dbError);
     return { message: 'Database Error: Failed to create post.' };
   }
 
@@ -134,7 +112,33 @@ export async function createPost(
 
 export async function getPosts(count = 20): Promise<Post[]> {
   noStore();
-  const supabase = createServerSideClient();
+  const cookieStore = cookies();
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) {
+          return cookieStore.get(name)?.value
+        },
+        set(name: string, value: string, options: CookieOptions) {
+          try {
+            cookieStore.set({ name, value, ...options })
+          } catch (error) {
+            // The `set` method was called from a Server Component.
+          }
+        },
+        remove(name: string, options: CookieOptions) {
+          try {
+            cookieStore.set({ name, value: '', ...options })
+          } catch (error) {
+            // The `delete` method was called from a Server Component.
+          }
+        },
+      },
+    }
+  );
+
   try {
     const { data, error } = await supabase
       .from('posts')
