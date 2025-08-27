@@ -4,16 +4,16 @@
 
 @layer base {
   :root {
-    --background: 220 20% 7%; /* Dark Gray-Blue */
+    --background: 222 24% 6%; /* Very Dark Blue */
     --foreground: 210 40% 98%;
 
     --card: 220 20% 11%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 220 20% 7%;
+    --popover: 222 24% 6%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 290 85% 55%; /* Electric Purple */
+    --primary: 262 88% 66%; /* Bright Purple */
     --primary-foreground: 210 40% 98%;
 
     --secondary: 217 33% 17%;
@@ -22,39 +22,39 @@
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
 
-    --accent: 180 100% 50%; /* Cyan */
-    --accent-foreground: 220 20% 7%;
+    --accent: 198 93% 60%; /* Bright Blue/Cyan */
+    --accent-foreground: 222 24% 6%;
 
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
 
     --border: 217 33% 17%;
     --input: 217 33% 17%;
-    --ring: 180 100% 50%;
+    --ring: 198 93% 60%;
 
     --radius: 0.75rem;
 
-    --sidebar-background: 220 20% 9%;
+    --sidebar-background: 222 24% 9%; /* Slightly lighter than main bg */
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 290 85% 55%;
+    --sidebar-primary: 262 88% 66%;
     --sidebar-primary-foreground: 210 40% 98%;
-    --sidebar-accent: 220 20% 13%;
-    --sidebar-accent-foreground: 180 100% 50%;
-    --sidebar-border: 220 20% 13%;
-    --sidebar-ring: 180 100% 50%;
+    --sidebar-accent: 222 24% 14%;
+    --sidebar-accent-foreground: 198 93% 60%;
+    --sidebar-border: 222 24% 14%;
+    --sidebar-ring: 198 93% 60%;
   }
 
   .dark {
-    --background: 220 20% 7%;
+    --background: 222 24% 6%;
     --foreground: 210 40% 98%;
 
     --card: 220 20% 11%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 220 20% 7%;
+    --popover: 222 24% 6%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 290 85% 55%;
+    --primary: 262 88% 66%;
     --primary-foreground: 210 40% 98%;
 
     --secondary: 217 33% 17%;
@@ -63,24 +63,24 @@
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
 
-    --accent: 180 100% 50%;
-    --accent-foreground: 220 20% 7%;
+    --accent: 198 93% 60%;
+    --accent-foreground: 222 24% 6%;
 
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
 
     --border: 217 33% 17%;
     --input: 217 33% 17%;
-    --ring: 180 100% 50%;
+    --ring: 198 93% 60%;
     
-    --sidebar-background: 220 20% 9%;
+    --sidebar-background: 222 24% 9%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 290 85% 55%;
+    --sidebar-primary: 262 88% 66%;
     --sidebar-primary-foreground: 210 40% 98%;
-    --sidebar-accent: 220 20% 13%;
-    --sidebar-accent-foreground: 180 100% 50%;
-    --sidebar-border: 220 20% 13%;
-    --sidebar-ring: 180 100% 50%;
+    --sidebar-accent: 222 24% 14%;
+    --sidebar-accent-foreground: 198 93% 60%;
+    --sidebar-border: 222 24% 14%;
+    --sidebar-ring: 198 93% 60%;
   }
 }
 
@@ -110,7 +110,7 @@
     @apply transition-all duration-300;
   }
   .glow-on-hover:hover {
-    box-shadow: 0 0 15px hsl(var(--accent)), 0 0 30px hsl(var(--accent) / 0.7);
+    box-shadow: 0 0 15px hsl(var(--primary)), 0 0 30px hsl(var(--primary) / 0.7);
   }
 
   .speed-lines-bg {
@@ -134,6 +134,20 @@
     );
     animation: speed-lines 10s linear infinite;
     z-index: 0;
+  }
+
+  .background-gradient {
+      background: radial-gradient(circle at 100% 100%, hsl(var(--primary) / 0.15), transparent 30%), 
+                  radial-gradient(circle at 0% 100%, hsl(var(--accent) / 0.15), transparent 40%);
+      filter: blur(80px);
+  }
+
+  .btn-gradient {
+      background-image: linear-gradient(to right, hsl(var(--primary)), hsl(var(--accent)));
+  }
+
+  .card-glass {
+    @apply bg-card/50 border-white/10 backdrop-blur-lg;
   }
 }
 

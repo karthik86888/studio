@@ -11,6 +11,7 @@ import { MainNav } from '@/components/main-nav';
 import { AppHeader } from '@/components/app-header';
 import { AuthProvider } from '@/hooks/use-auth';
 import { UserProfile } from './user-profile';
+import { cn } from '@/lib/utils';
 
 export default function AppLayout({ children }: PropsWithChildren) {
   return (
@@ -41,8 +42,13 @@ export default function AppLayout({ children }: PropsWithChildren) {
           </SidebarFooter>
         </Sidebar>
         <SidebarInset>
-          <AppHeader />
-          <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
+           <div className="relative flex-1">
+             <div className="background-gradient absolute inset-0 z-0" />
+             <div className="relative z-10 flex flex-col h-full">
+                <AppHeader />
+                <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
+             </div>
+           </div>
         </SidebarInset>
       </SidebarProvider>
     </AuthProvider>
