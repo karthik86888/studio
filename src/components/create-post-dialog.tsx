@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useEffect, useState, useRef } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useEffect, useState, useRef, useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -44,7 +44,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
   const formRef = useRef<HTMLFormElement>(null);
   
   const initialState: CreatePostState = { message: undefined, errors: {} };
-  const [state, dispatch] = useFormState(createPost, initialState);
+  const [state, dispatch] = useActionState(createPost, initialState);
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
