@@ -10,7 +10,7 @@ export interface Post {
   avatar: string;
   src: string;
   caption: string;
-  createdAt: Timestamp;
+  createdAt: { seconds: number; nanoseconds: number; }; // Changed from Timestamp
 }
 
 async function seedPosts() {
@@ -35,16 +35,26 @@ export async function getPosts(count = 12): Promise<Post[]> {
   try {
     const postsCol = collection(db, 'posts');
     const q = query(postsCol, orderBy('createdAt', 'desc'), limit(count));
-    const querySnapshot = await getDocs(q);
+    let querySnapshot = await getDocs(q);
     
     if (querySnapshot.empty) {
         console.log("No posts found, seeding database...");
         await seedPosts();
-        const seededSnapshot = await getDocs(q);
-        return seededSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Post));
+        querySnapshot = await getDocs(q);
     }
 
-    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Post));
+    return querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        const timestamp = data.createdAt as Timestamp;
+        return { 
+            id: doc.id,
+            ...data,
+            createdAt: {
+                seconds: timestamp.seconds,
+                nanoseconds: timestamp.nanoseconds
+            }
+        } as Post;
+    });
   } catch (error) {
     console.error("Error fetching posts:", error);
     return [];
