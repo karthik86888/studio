@@ -41,7 +41,7 @@ export default function AppLayout({ children }: PropsWithChildren) {
       </Sidebar>
       <SidebarInset>
          <div className="relative flex-1">
-           <div className="background-gradient absolute inset-0 z-0" />
+           <div className="background-gradient absolute inset-0 z-0 opacity-0" />
            <div className="relative z-10 flex flex-col h-full">
               <AppHeader />
               <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
