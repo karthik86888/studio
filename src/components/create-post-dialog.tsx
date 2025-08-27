@@ -114,8 +114,8 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
       await createPost({
         caption: values.caption,
         src: finalImageUrl,
-        user: user.user_metadata.full_name || user.email || 'Anonymous',
-        avatar: user.user_metadata.avatar_url || `https://picsum.photos/seed/${user.id}/50`,
+        user: user.user_metadata?.full_name || user.email || 'Anonymous',
+        avatar: user.user_metadata?.avatar_url || `https://picsum.photos/seed/${user.id}/50`,
         type: 'image',
       });
 
