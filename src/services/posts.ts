@@ -1,7 +1,8 @@
+
 'use server';
 
 import { db } from '@/lib/firebase';
-import { collection, getDocs, orderBy, query, limit, Timestamp, addDoc } from 'firebase/firestore';
+import { collection, getDocs, orderBy, query, limit, Timestamp, addDoc, serverTimestamp } from 'firebase/firestore';
 
 export interface Post {
   id: string;
@@ -12,6 +13,8 @@ export interface Post {
   caption: string;
   createdAt: { seconds: number; nanoseconds: number; }; // Changed from Timestamp
 }
+
+export type NewPost = Omit<Post, 'id' | 'createdAt'>;
 
 async function seedPosts() {
     const postsCol = collection(db, 'posts');
@@ -58,5 +61,18 @@ export async function getPosts(count = 12): Promise<Post[]> {
   } catch (error) {
     console.error("Error fetching posts:", error);
     return [];
+  }
+}
+
+export async function createPost(post: Omit<NewPost, 'id' | 'createdAt'>): Promise<void> {
+  try {
+    const postsCol = collection(db, 'posts');
+    await addDoc(postsCol, {
+      ...post,
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    console.error("Error creating post:", error);
+    throw new Error("Could not create post.");
   }
 }
