@@ -27,12 +27,13 @@ import Image from 'next/image';
 
 const formSchema = z.object({
   caption: z.string().min(1, 'Caption is required.').max(280, 'Caption is too long.'),
+  imageFile: z.instanceof(File).optional(),
   imageUrl: z.string().url('Please enter a valid image URL.').optional().or(z.literal('')),
-  imageFile: z.any().optional(),
 }).refine(data => data.imageUrl || data.imageFile, {
-    message: "Either an image URL or an image file is required.",
-    path: ["imageUrl"],
+    message: "An image URL or an uploaded file is required.",
+    path: ["imageUrl"], // Point error to imageUrl field for simplicity
 });
+
 
 interface CreatePostDialogProps {
   open: boolean;
@@ -59,7 +60,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
     const file = event.target.files?.[0];
     if (file) {
       form.setValue('imageFile', file);
-      form.setValue('imageUrl', '');
+      form.setValue('imageUrl', ''); // Clear URL if a file is chosen
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreview(reader.result as string);
@@ -70,7 +71,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
   
   const clearPreview = () => {
     setPreview(null);
-    form.setValue('imageFile', null);
+    form.setValue('imageFile', undefined);
     if(fileInputRef.current) {
         fileInputRef.current.value = '';
     }
@@ -123,8 +124,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
         description: 'Your post has been created!',
       });
       
-      resetForm();
-      onOpenChange(false);
+      handleOpenChange(false);
       // A simple way to refresh the feed, ideally you'd use a more advanced state management
       router.refresh();
 
@@ -138,6 +138,8 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
       setIsLoading(false);
     }
   }
+  
+  const { formState: { errors } } = form;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -168,16 +170,18 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
                     <p className="mt-2 text-sm text-muted-foreground">Click or drag & drop to upload</p>
                     <p className="text-xs text-muted-foreground/80">PNG, JPG, GIF up to 10MB</p>
                     <Input
-                        id="imageFile"
+                        id="imageFile-input" // Changed id to avoid conflict
                         type="file"
                         accept="image/png, image/jpeg, image/gif"
                         className="sr-only"
                         ref={fileInputRef}
                         onChange={handleFileChange}
-                        {...form.register('imageFile')}
+                        // react-hook-form registration is not needed here as we handle it manually
                     />
                 </div>
             )}
+             {errors.imageUrl && <p className="text-xs text-destructive">{errors.imageUrl.message}</p>}
+
 
                 <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
@@ -198,7 +202,6 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
                 {...form.register('imageUrl')}
                 disabled={!!preview}
                 />
-                {form.formState.errors.imageUrl && !form.formState.errors.imageFile && <p className="text-xs text-destructive">{form.formState.errors.imageUrl.message}</p>}
             </div>
 
             <div className="space-y-2">
@@ -209,7 +212,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
                 {...form.register('caption')}
                 className="min-h-[100px]"
                 />
-                {form.formState.errors.caption && <p className="text-xs text-destructive">{form.formState.errors.caption.message}</p>}
+                {errors.caption && <p className="text-xs text-destructive">{errors.caption.message}</p>}
             </div>
             </form>
         </div>
