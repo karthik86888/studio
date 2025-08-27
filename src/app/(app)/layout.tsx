@@ -15,6 +15,7 @@ import { UserProfile } from './user-profile';
 export default function AppLayout({ children }: PropsWithChildren) {
   return (
     <div className="relative min-h-screen">
+      <div className="background-gradient absolute inset-0 z-0" />
       <div className="relative z-10">
         <SidebarProvider>
           <Sidebar>
@@ -45,7 +46,6 @@ export default function AppLayout({ children }: PropsWithChildren) {
             <div className="relative flex-1 flex flex-col h-full">
                 <AppHeader />
                 <main className="flex-1 p-4 md:p-6 lg:p-8">
-                  <div className="background-gradient absolute inset-0 z-0 opacity-0" />
                   <div className="relative z-10">
                     {children}
                   </div>
