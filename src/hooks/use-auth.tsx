@@ -28,7 +28,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const pathname = usePathname();
 
   useEffect(() => {
-    const { data: authListener } = supabase.auth.onAuthStateChange(
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         setUser(session?.user ?? null);
         setLoading(false);
@@ -36,14 +36,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
     );
 
     return () => {
-      authListener.subscription.unsubscribe();
+      subscription.unsubscribe();
     };
   }, [supabase.auth]);
 
   useEffect(() => {
     if (loading) return;
 
-    const isPublicRoute = PUBLIC_ROUTES.includes(pathname);
+    const isPublicRoute = PUBLIC_ROUTES.includes(pathname) || pathname.startsWith('/auth/callback');
     const isAuthRoute = pathname === '/login' || pathname === '/register';
 
     if (!user && !isPublicRoute) {
