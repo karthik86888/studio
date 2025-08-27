@@ -24,13 +24,13 @@ export default function LandingPage() {
             <div className="flex flex-wrap items-center gap-4">
                <Link href="/login">
                 <Button size="lg" className="rounded-full glow-on-hover btn-gradient text-lg font-bold text-white">
-                  Get Started <ArrowRight className="ml-2" />
+                  Get Started
                 </Button>
                </Link>
               <div className="flex items-center gap-3">
-                  <Badge variant="outline" className="text-md py-1 px-3 border-accent/30 text-accent bg-accent/10">Shōnen</Badge>
-                  <Badge variant="outline" className="text-md py-1 px-3 border-accent/30 text-accent bg-accent/10">Kawaii</Badge>
-                  <Badge variant="outline" className="text-md py-1 px-3 border-accent/30 text-accent bg-accent/10">Cyberpunk</Badge>
+                  <Badge variant="outline" className="text-md py-1 px-3">Shōnen</Badge>
+                  <Badge variant="outline" className="text-md py-1 px-3">Kawaii</Badge>
+                  <Badge variant="outline" className="text-md py-1 px-3">Cyberpunk</Badge>
               </div>
             </div>
              <div className="flex flex-wrap gap-4 pt-8">
