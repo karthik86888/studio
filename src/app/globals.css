@@ -149,6 +149,22 @@
   .card-glass {
     @apply bg-white/5 border-white/10 backdrop-blur-lg;
   }
+
+  .badge-shonen, .badge-kawaii, .badge-cyberpunk {
+    @apply border-transparent text-white;
+  }
+
+  .badge-shonen {
+    background-image: linear-gradient(to right, #ff8c00, #ff0080);
+  }
+
+  .badge-kawaii {
+    background-image: linear-gradient(to right, #ff69b4, #ff1493);
+  }
+
+  .badge-cyberpunk {
+    background-image: linear-gradient(to right, #00ffff, #ff00ff);
+  }
 }
 
 @keyframes speed-lines {

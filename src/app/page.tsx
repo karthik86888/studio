@@ -1,13 +1,12 @@
 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 export default function LandingPage() {
   return (
     <div className="relative min-h-screen w-full bg-background text-foreground overflow-hidden">
-      <div className="background-gradient absolute inset-0 z-0 opacity-70" />
+      <div className="background-gradient absolute inset-0 z-0" />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-16 items-center min-h-screen">
           
@@ -28,9 +27,9 @@ export default function LandingPage() {
                 </Button>
                </Link>
               <div className="flex items-center gap-3">
-                  <Badge variant="outline" className="text-md py-1 px-3">Shōnen</Badge>
-                  <Badge variant="outline" className="text-md py-1 px-3">Kawaii</Badge>
-                  <Badge variant="outline" className="text-md py-1 px-3">Cyberpunk</Badge>
+                  <Badge variant="outline" className="badge-shonen text-md py-1 px-3">Shōnen</Badge>
+                  <Badge variant="outline" className="badge-kawaii text-md py-1 px-3">Kawaii</Badge>
+                  <Badge variant="outline" className="badge-cyberpunk text-md py-1 px-3">Cyberpunk</Badge>
               </div>
             </div>
              <div className="flex flex-wrap gap-4 pt-8">
