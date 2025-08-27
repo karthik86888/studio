@@ -4,6 +4,8 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { unstable_noStore as noStore } from 'next/cache';
+import { z } from 'zod';
+import { revalidatePath } from 'next/cache';
 
 export interface Post {
   id: string;
@@ -15,8 +17,6 @@ export interface Post {
   created_at: string;
   user_id: string;
 }
-
-export type NewPost = Omit<Post, 'id' | 'created_at'>;
 
 const createServerSideClient = () => {
     const cookieStore = cookies()
@@ -34,8 +34,6 @@ const createServerSideClient = () => {
                   cookieStore.set({ name, value, ...options })
                 } catch (error) {
                   // The `set` method was called from a Server Component.
-                  // This can be ignored if you have middleware refreshing
-                  // user sessions.
                 }
               },
               remove(name: string, options: CookieOptions) {
@@ -43,8 +41,6 @@ const createServerSideClient = () => {
                   cookieStore.set({ name, value: '', ...options })
                 } catch (error) {
                   // The `delete` method was called from a Server Component.
-                  // This can be ignored if you have middleware refreshing
-                  // user sessions.
                 }
               },
             },
@@ -52,29 +48,89 @@ const createServerSideClient = () => {
     )
 }
 
+const FormSchema = z.object({
+  caption: z.string().min(1, 'Caption is required.'),
+  imageFile: z.instanceof(File).refine(file => file.size > 0, 'An image file is required.'),
+});
 
-export async function uploadImage(file: File, userId: string): Promise<string> {
-    noStore();
-    const supabase = createServerSideClient();
-    if (!file) {
-        throw new Error("No file provided for upload.");
-    }
-    const filePath = `public/${userId}/${Date.now()}_${file.name}`;
-    const { error: uploadError } = await supabase.storage
-        .from('posts')
-        .upload(filePath, file);
+export type CreatePostState = {
+  message?: string;
+  errors?: {
+    caption?: string[];
+    imageFile?: string[];
+  };
+};
 
-    if (uploadError) {
-        console.error("Error uploading image:", uploadError);
-        throw new Error("Could not upload image.");
-    }
+export async function createPost(
+  prevState: CreatePostState,
+  formData: FormData
+): Promise<CreatePostState> {
+  noStore();
+  const supabase = createServerSideClient();
 
-    const { data } = supabase.storage
-        .from('posts')
-        .getPublicUrl(filePath);
+  const { data: { user } } = await supabase.auth.getUser();
 
-    return data.publicUrl;
+  if (!user) {
+    return { message: 'Authentication failed. Please log in again.' };
+  }
+  
+  const validatedFields = FormSchema.safeParse({
+    caption: formData.get('caption'),
+    imageFile: formData.get('imageFile'),
+  });
+  
+  if (!validatedFields.success) {
+    return {
+      errors: validatedFields.error.flatten().fieldErrors,
+      message: 'Validation failed. Please check your input.',
+    };
+  }
+
+  const { caption, imageFile } = validatedFields.data;
+  
+  // 1. Upload Image
+  const filePath = `public/${user.id}/${Date.now()}_${imageFile.name}`;
+  const { error: uploadError } = await supabase.storage
+    .from('posts')
+    .upload(filePath, imageFile);
+
+  if (uploadError) {
+    console.error("Storage Error:", uploadError);
+    return { message: 'Database Error: Failed to upload image.' };
+  }
+
+  // 2. Get Public URL
+  const { data: { publicUrl } } = supabase.storage
+    .from('posts')
+    .getPublicUrl(filePath);
+
+  if (!publicUrl) {
+    return { message: 'Database Error: Could not get image URL.' };
+  }
+
+  // 3. Create Post Record
+  const newPost = {
+      user_id: user.id,
+      user: user.user_metadata?.full_name || user.email || 'Anonymous',
+      avatar: user.user_metadata?.avatar_url || `https://picsum.photos/seed/${user.id}/50`,
+      caption: caption,
+      src: publicUrl,
+      type: 'image' as const
+  };
+
+  const { error: dbError } = await supabase
+    .from('posts')
+    .insert([newPost]);
+
+  if (dbError) {
+    console.error('Database Error:', dbError);
+    return { message: 'Database Error: Failed to create post.' };
+  }
+
+  revalidatePath('/feed');
+  return { message: 'success' };
 }
+
 
 export async function getPosts(count = 20): Promise<Post[]> {
   noStore();
@@ -92,24 +148,5 @@ export async function getPosts(count = 20): Promise<Post[]> {
   } catch (error) {
     console.error("Error fetching posts:", error);
     return [];
-  }
-}
-
-export async function createPost(post: NewPost): Promise<void> {
-  noStore();
-  const supabase = createServerSideClient();
-  try {
-    const { error } = await supabase
-      .from('posts')
-      .insert([post]);
-    
-    if (error) {
-      console.error('Supabase error:', error);
-      throw error;
-    }
-
-  } catch (error) {
-    console.error("Error creating post:", error);
-    throw new Error("Could not create post. An unexpected response was received from the server.");
   }
 }
