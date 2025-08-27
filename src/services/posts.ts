@@ -12,6 +12,7 @@ export interface Post {
   src: string;
   caption: string;
   created_at: string;
+  user_id: string;
 }
 
 export type NewPost = Omit<Post, 'id' | 'created_at'>;

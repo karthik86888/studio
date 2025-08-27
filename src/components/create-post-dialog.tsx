@@ -117,6 +117,7 @@ export function CreatePostDialog({ open, onOpenChange }: CreatePostDialogProps) 
         user: user.user_metadata?.full_name || user.email || 'Anonymous',
         avatar: user.user_metadata?.avatar_url || `https://picsum.photos/seed/${user.id}/50`,
         type: 'image',
+        user_id: user.id
       });
 
       toast({
