@@ -27,9 +27,9 @@ export default function LandingPage() {
             <p className="text-foreground/60 max-w-lg">
               Built for otaku. Infinite feeds, Arc Channels, spoiler-safe threads, swipeable carousels, and themeable profiles—optimized for every screen.
             </p>
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                <Link href="/login">
-                <Button size="lg" className="rounded-lg glow-on-hover btn-gradient text-lg font-bold text-white">
+                <Button size="lg" className="rounded-lg glow-on-hover btn-gradient text-lg font-bold text-white shrink-0">
                   Get Started
                 </Button>
                </Link>
@@ -39,7 +39,7 @@ export default function LandingPage() {
                   <Button variant="outline" className={cn("text-md py-1 px-3 rounded-full", {'bg-white/10 border-white/50': theme === 'cyberpunk'})} onClick={() => setTheme('cyberpunk')}>Cyberpunk</Button>
               </div>
             </div>
-             <div className="flex flex-wrap gap-4 pt-8">
+             <div className="flex flex-col sm:flex-row gap-4 pt-8">
                 <div className="card-glass p-4 rounded-xl max-w-xs border">
                     <p className="font-semibold text-foreground">Gestures</p>
                     <p className="text-sm text-foreground/70">Swipe carousels • Double-tap reactions</p>
