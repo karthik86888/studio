@@ -11,60 +11,43 @@ export interface Post {
   avatar: string;
   src: string;
   caption: string;
-  createdAt: { seconds: number; nanoseconds: number; }; // Changed from Timestamp
+  createdAt: { seconds: number; nanoseconds: number; };
 }
 
 export type NewPost = Omit<Post, 'id' | 'createdAt'>;
 
-async function seedPosts() {
-    const postsCol = collection(db, 'posts');
-
-    const postsToSeed = Array.from({ length: 12 }, (_, i) => ({
-        type: ["image", "gif", "video", "art"][i % 4] as "image" | "gif" | "video" | "art",
-        user: `User${i + 1}`,
-        avatar: `https://picsum.photos/50?random=${i}`,
-        src: `https://picsum.photos/600/800?random=${i}`,
-        caption: `This is a cool ${["image", "gif", "video", "fan art"][i % 4]} post! #anime #awesome`,
-        createdAt: Timestamp.now(),
-    }));
-
-    const seedPromises = postsToSeed.map(post => addDoc(postsCol, post));
-    await Promise.all(seedPromises);
-    console.log("Database seeded with 12 posts.");
-}
-
-
-export async function getPosts(count = 12): Promise<Post[]> {
+export async function getPosts(count = 20): Promise<Post[]> {
   try {
     const postsCol = collection(db, 'posts');
     const q = query(postsCol, orderBy('createdAt', 'desc'), limit(count));
-    let querySnapshot = await getDocs(q);
+    const querySnapshot = await getDocs(q);
     
-    if (querySnapshot.empty) {
-        console.log("No posts found, seeding database...");
-        await seedPosts();
-        querySnapshot = await getDocs(q);
-    }
+    // Initial seeding logic has been removed as the database is populated.
+    // If you need to re-seed, you can add a separate script or function.
 
     return querySnapshot.docs.map(doc => {
         const data = doc.data();
         const timestamp = data.createdAt as Timestamp;
+        // Ensure timestamp exists before trying to access its properties
+        const createdAt = timestamp ? {
+            seconds: timestamp.seconds,
+            nanoseconds: timestamp.nanoseconds
+        } : { seconds: 0, nanoseconds: 0 };
+
         return { 
             id: doc.id,
             ...data,
-            createdAt: {
-                seconds: timestamp.seconds,
-                nanoseconds: timestamp.nanoseconds
-            }
+            createdAt,
         } as Post;
     });
   } catch (error) {
     console.error("Error fetching posts:", error);
+    // Return an empty array or re-throw the error as appropriate for your app's error handling strategy.
     return [];
   }
 }
 
-export async function createPost(post: Omit<NewPost, 'id' | 'createdAt'>): Promise<void> {
+export async function createPost(post: NewPost): Promise<void> {
   try {
     const postsCol = collection(db, 'posts');
     await addDoc(postsCol, {
