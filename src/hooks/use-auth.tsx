@@ -1,4 +1,5 @@
-"use client";
+
+'use client';
 
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
 import { User, onAuthStateChanged, signOut, signInWithPopup } from 'firebase/auth';
@@ -14,8 +15,8 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const AUTH_ROUTES = ['/login', '/register'];
-const APP_ROUTES_PREFIX = '/';
+// Public routes that do not require authentication
+const PUBLIC_ROUTES = ['/login', '/register', '/'];
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<User | null>(null);
@@ -35,12 +36,17 @@ export function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (loading) return;
 
-    const isAuthRoute = AUTH_ROUTES.some(route => pathname.startsWith(route));
+    const isPublicRoute = PUBLIC_ROUTES.includes(pathname);
+    const isAuthRoute = pathname === '/login' || pathname === '/register';
 
-    if (!user && !isAuthRoute) {
+    if (!user && !isPublicRoute) {
+      // If user is not logged in and trying to access a protected page,
+      // redirect to login.
       router.push('/login');
     } else if (user && isAuthRoute) {
-      router.push('/');
+      // If user is logged in and tries to access login/register,
+      // redirect to the main app feed.
+      router.push('/feed');
     }
   }, [user, loading, pathname, router]);
 
