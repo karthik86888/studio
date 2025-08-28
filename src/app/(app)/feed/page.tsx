@@ -40,6 +40,8 @@ export default function FeedPage() {
       try {
         setIsLoading(true);
         setError(null);
+        // This function is now called client-side, but it's a Server Action,
+        // which Next.js handles correctly.
         const fetchedPosts = await getPosts();
         setPosts(fetchedPosts);
       } catch (err: any) {
