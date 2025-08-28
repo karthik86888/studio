@@ -1,7 +1,7 @@
 
 'use server';
 
-import { createServerClient, type CookieOptions } from '@supabase/ssr';
+import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
@@ -17,16 +17,16 @@ export interface Post {
   user_id: string;
 }
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"];
-
 const FormSchema = z.object({
   caption: z.string().min(1, 'Caption is required.'),
   imageFile: z
     .instanceof(File)
     .refine((file) => file.size > 0, 'An image file is required.')
-    .refine((file) => file.size <= MAX_FILE_SIZE, 'Image must be less than 10MB.')
-    .refine((file) => ACCEPTED_IMAGE_TYPES.includes(file.type), 'Only .jpg, .jpeg, .png, .gif and .webp formats are supported.'),
+    .refine((file) => file.size <= 10 * 1024 * 1024, 'Image must be less than 10MB.')
+    .refine(
+      (file) => ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"].includes(file.type),
+      'Only .jpg, .jpeg, .png, .gif and .webp formats are supported.'
+    ),
 });
 
 export type CreatePostState = {
@@ -41,7 +41,8 @@ export async function createPost(
   prevState: CreatePostState,
   formData: FormData
 ): Promise<CreatePostState> {
-  console.log("Starting createPost server action...");
+  console.log("-----------------------------------------");
+  console.log("`createPost` server action initiated.");
 
   const cookieStore = cookies();
   const supabase = createServerClient(
@@ -56,22 +57,23 @@ export async function createPost(
     }
   );
 
-  // 1. Get User
+  console.log("Step 1: Authenticating user...");
   const { data: { user }, error: userError } = await supabase.auth.getUser();
-  if (userError || !user) {
-    console.error("Create Post Error: User not authenticated.", userError);
-    return { message: 'Authentication failed. Please log in again.' };
-  }
-  console.log("Authenticated user:", user.id);
 
-  // 2. Validate Form Data
+  if (userError || !user) {
+    console.error("Authentication failed:", userError?.message || "User not found.");
+    return { message: `Authentication failed: ${userError?.message || "Please log in again."}` };
+  }
+  console.log(`User authenticated successfully: ${user.id}`);
+
+  console.log("Step 2: Validating form data...");
   const validatedFields = FormSchema.safeParse({
     caption: formData.get('caption'),
     imageFile: formData.get('imageFile'),
   });
 
   if (!validatedFields.success) {
-    console.error("Create Post Error: Validation failed", validatedFields.error.flatten().fieldErrors);
+    console.error("Form validation failed:", validatedFields.error.flatten().fieldErrors);
     return {
       errors: validatedFields.error.flatten().fieldErrors,
       message: 'Validation failed. Please check your input.',
@@ -80,59 +82,63 @@ export async function createPost(
   const { caption, imageFile } = validatedFields.data;
   console.log("Form data validated successfully.");
 
-  // 3. Upload Image to Storage
   const filePath = `${user.id}/${Date.now()}_${imageFile.name}`;
+
   try {
-    console.log(`Uploading file to path: ${filePath}`);
+    console.log(`Step 3: Uploading image to storage at path: ${filePath}`);
     const { error: uploadError } = await supabase.storage
       .from('posts')
-      .upload(filePath, imageFile);
+      .upload(filePath, imageFile, {
+        contentType: imageFile.type
+      });
 
     if (uploadError) {
-      console.error("Storage Upload Error:", uploadError);
-      throw new Error(`Database Error: Failed to upload image. ${uploadError.message}`);
+      console.error("Storage upload failed:", uploadError);
+      throw new Error(`Storage Error: ${uploadError.message}`);
     }
-    console.log("File uploaded successfully.");
+    console.log("Image uploaded successfully.");
 
-    // 4. Get Public URL
+    console.log("Step 4: Retrieving public URL for the image...");
     const { data: { publicUrl } } = supabase.storage
       .from('posts')
       .getPublicUrl(filePath);
 
     if (!publicUrl) {
-      console.error("Storage URL Error: Could not get public URL for the image.");
-      throw new Error('Database Error: Could not get public URL for the image.');
+      console.error("Failed to get public URL.");
+      throw new Error('Storage Error: Could not get public URL for the image.');
     }
-    console.log("Public URL retrieved:", publicUrl);
+    console.log(`Public URL retrieved: ${publicUrl}`);
 
-    // 5. Insert Post into Database
+    console.log("Step 5: Inserting new post into the database...");
     const newPost = {
       user_id: user.id,
-      user: user.user_metadata?.full_name || user.email || 'Anonymous',
+      user: user.user_metadata?.full_name || user.email,
       avatar: user.user_metadata?.avatar_url || `https://picsum.photos/seed/${user.id}/100`,
       caption: caption,
       src: publicUrl,
       type: 'image' as const
     };
 
-    console.log("Inserting new post:", newPost);
     const { error: dbError } = await supabase.from('posts').insert(newPost);
 
     if (dbError) {
-      console.error('Database Insert Error:', dbError);
-      throw new Error(`Database Error: Failed to create post. ${dbError.message}`);
+      console.error('Database insert failed:', dbError);
+      throw new Error(`Database Error: ${dbError.message}`);
     }
-    console.log("Post inserted successfully.");
-
+    console.log("Post inserted into database successfully.");
+  
   } catch (error) {
-    console.error('Unexpected Error in createPost:', error);
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
-    return { message: `An unexpected error occurred: ${errorMessage}` };
+    console.error('An error occurred during post creation:', errorMessage);
+    return { message: `Post creation failed: ${errorMessage}` };
   }
-
-  // 6. Revalidate Path and Return Success
-  console.log("Revalidating path /feed");
+  
+  console.log("Step 6: Post created. Revalidating feed path...");
   revalidatePath('/feed');
+  
+  console.log("`createPost` server action finished successfully.");
+  console.log("-----------------------------------------");
+
   return { message: 'success' };
 }
 
