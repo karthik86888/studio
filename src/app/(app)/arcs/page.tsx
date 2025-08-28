@@ -1,18 +1,13 @@
+
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Users, Hash } from "lucide-react";
 import Image from "next/image";
+import { getChannels } from "@/services/channels";
 
-export default function ArcsPage() {
-  const channels = [
-    { name: "Jujutsu Kaisen Mania", members: 120500, tags: ["Action", "Shonen", "Supernatural"], image: "https://picsum.photos/400/200?random=1" },
-    { name: "One Piece Voyagers", members: 350231, tags: ["Adventure", "Fantasy", "Shonen"], image: "https://picsum.photos/400/200?random=2" },
-    { name: "Attack on Titan Garrison", members: 210987, tags: ["Dark Fantasy", "Action", "Post-apocalyptic"], image: "https://picsum.photos/400/200?random=3" },
-    { name: "Slice of Life Cafe", members: 45000, tags: ["Slice of Life", "Romance", "Comedy"], image: "https://picsum.photos/400/200?random=4" },
-    { name: "Isekai Worldbuilders", members: 89345, tags: ["Isekai", "Fantasy", "Adventure"], image: "https://picsum.photos/400/200?random=5" },
-    { name: "Mecha Hangar", members: 32451, tags: ["Mecha", "Sci-Fi", "Action"], image: "https://picsum.photos/400/200?random=6" },
-  ];
+export default async function ArcsPage() {
+  const channels = await getChannels();
 
   return (
     <div className="container mx-auto">
@@ -22,7 +17,7 @@ export default function ArcsPage() {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {channels.map((channel) => (
-          <Card key={channel.name} className="flex flex-col overflow-hidden group hover:shadow-lg hover:shadow-primary/20 transition-all duration-300">
+          <Card key={channel.id} className="flex flex-col overflow-hidden group hover:shadow-lg hover:shadow-primary/20 transition-all duration-300">
              <div className="relative h-40">
                 <Image src={channel.image} alt={channel.name} fill className="object-cover group-hover:scale-105 transition-transform duration-500" data-ai-hint="anime landscape" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
