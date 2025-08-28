@@ -57,6 +57,7 @@ export async function createPost(
   const { data: { user } } = await supabase.auth.getUser();
 
   if (!user) {
+    console.error("Create Post Error: User not authenticated");
     return { message: 'Authentication failed. Please log in again.' };
   }
 
@@ -66,6 +67,7 @@ export async function createPost(
   });
 
   if (!validatedFields.success) {
+    console.error("Create Post Error: Validation failed", validatedFields.error.flatten().fieldErrors);
     return {
       errors: validatedFields.error.flatten().fieldErrors,
       message: 'Validation failed. Please check your input.',
@@ -75,15 +77,15 @@ export async function createPost(
   const { caption, imageFile } = validatedFields.data;
 
   try {
-    const filePath = `public/${user.id}/${Date.now()}_${imageFile.name}`;
+    const filePath = `${user.id}/${Date.now()}_${imageFile.name}`;
     const { error: uploadError } = await supabase.storage
       .from('posts')
       .upload(filePath, imageFile, {
-        contentType: imageFile.type, // This was the critical missing piece
+        contentType: imageFile.type,
       });
 
     if (uploadError) {
-      console.error("Storage Error:", uploadError);
+      console.error("Storage Upload Error:", uploadError);
       return { message: `Database Error: Failed to upload image. ${uploadError.message}` };
     }
 
@@ -92,6 +94,7 @@ export async function createPost(
       .getPublicUrl(filePath);
 
     if (!publicUrl) {
+      console.error("Storage URL Error: Could not get public URL for the image.");
       return { message: 'Database Error: Could not get public URL for the image.' };
     }
 
@@ -112,7 +115,7 @@ export async function createPost(
     }
 
   } catch (error) {
-    console.error('Unexpected Error:', error);
+    console.error('Unexpected Error in createPost:', error);
     const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
     return { message: `An unexpected error occurred: ${errorMessage}` };
   }
