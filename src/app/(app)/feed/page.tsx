@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -39,7 +40,6 @@ export default function FeedPage() {
       try {
         setIsLoading(true);
         setError(null);
-        // getPosts is a server action, so it can be called directly
         const fetchedPosts = await getPosts();
         setPosts(fetchedPosts);
       } catch (err: any) {
@@ -86,6 +86,7 @@ export default function FeedPage() {
       <div className="container mx-auto text-center">
         <h1 className="text-4xl font-headline font-bold mb-8">Home Feed</h1>
         <p>No posts yet. Be the first to create one!</p>
+        <p className="text-sm text-muted-foreground mt-2">(You might need to refresh the page to see your first post)</p>
       </div>
     )
   }
