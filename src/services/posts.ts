@@ -78,7 +78,9 @@ export async function createPost(
     const filePath = `public/${user.id}/${Date.now()}_${imageFile.name}`;
     const { error: uploadError } = await supabase.storage
       .from('posts')
-      .upload(filePath, imageFile);
+      .upload(filePath, imageFile, {
+        contentType: imageFile.type, // This was the critical missing piece
+      });
 
     if (uploadError) {
       console.error("Storage Error:", uploadError);
@@ -90,7 +92,7 @@ export async function createPost(
       .getPublicUrl(filePath);
 
     if (!publicUrl) {
-      return { message: 'Database Error: Could not get image URL.' };
+      return { message: 'Database Error: Could not get public URL for the image.' };
     }
 
     const newPost = {
@@ -111,7 +113,8 @@ export async function createPost(
 
   } catch (error) {
     console.error('Unexpected Error:', error);
-    return { message: 'An unexpected error occurred. Please try again.' };
+    const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
+    return { message: `An unexpected error occurred: ${errorMessage}` };
   }
 
   revalidatePath('/feed');
@@ -120,18 +123,18 @@ export async function createPost(
 
 
 export async function getPosts(count = 20): Promise<Post[]> {
-  const cookieStore = cookies();
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value
-        },
-      },
-    }
-  );
+    const cookieStore = cookies()
+    const supabase = createServerClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+          cookies: {
+            get(name: string) {
+              return cookieStore.get(name)?.value
+            },
+          },
+        }
+      );
 
   try {
     const { data, error } = await supabase
